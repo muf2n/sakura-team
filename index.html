@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muffin Team</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https://static-cdn.jtvnw.net; connect-src wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧁%3C/text%3E%3C/svg%3E">
+<style>
+:root{--t:#100d15;--f:#1a1622;--h:#241e2d;--l:#342c40;--s:#ff9fc5;--w:#f5f0f7;--g:#aca1b8;--r:#ff4b60;--ok:#7fdca4}
+*{box-sizing:border-box}body{margin:0;background:var(--t);color:var(--w);font:500 15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:22px 18px 40px}h1{font-size:24px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.k{background:var(--f);border-radius:16px;padding:16px}.kopf{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.kopf h1{flex:1}
+button,input{font:inherit;color:inherit;background:var(--h);border:1px solid transparent;border-radius:10px;min-height:40px;padding:0 14px}
+button{cursor:pointer;font-weight:600}button:hover{background:var(--l)}button:focus-visible,input:focus{outline:0;border-color:var(--s)}
+.an{background:var(--s);color:#2a0f1c}.an:hover{background:#ffb8d4}.rot{background:var(--r);color:#2a0509}.rot:hover{background:#ff6c7d}
+.leise{color:var(--g);font-weight:400}.netz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr);gap:14px;align-items:start}@media(max-width:1180px){.netz{grid-template-columns:1fr 1fr}.dritte{grid-column:1/-1}}@media(max-width:760px){.netz{grid-template-columns:1fr}}
+.spalte{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.reihe{display:flex;flex-wrap:wrap;gap:8px}.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:14px}.zahlen b{display:block;font-size:22px}
+#chat,#team{height:430px;overflow-y:auto;overflow-wrap:anywhere}#chat div,#team div{padding:4px 6px;border-radius:8px;display:flex;gap:8px;align-items:baseline}#chat div:hover{background:var(--h)}#chat p,#team p{margin:0;flex:1}.name{all:unset;cursor:pointer;font-weight:700}.name:hover,.name:focus-visible{text-decoration:underline}.marke{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:#5a4320;color:#ffd79a;margin-right:5px}.marke.b{background:#5c1a24;color:#ffb3bd}#verlauf{max-height:300px;overflow-y:auto;overflow-wrap:anywhere}#verlauf p{margin:0 0 7px}time{color:var(--g);font-weight:400;font-size:12px}dialog{background:var(--f);color:inherit;border:1px solid var(--l);border-radius:16px;padding:20px;width:min(640px,94vw);max-height:88vh}dialog::backdrop{background:#0009}#aliste{max-height:44vh;overflow-y:auto;overflow-wrap:anywhere;margin:12px 0}#aliste p{margin:0 0 7px}
+#chat button:not(.name){min-height:26px;padding:0 9px;font-size:12px;opacity:0}#chat div:hover button,#chat button:focus{opacity:1}@media(hover:none){#chat button:not(.name){opacity:.8}}
+form{display:flex;gap:8px;margin-top:10px}form input{flex:1;min-width:0}#login{max-width:520px;margin:12vh auto 0}#login input{width:100%;margin:14px 0;text-transform:uppercase;letter-spacing:.04em}
+#meld{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--l);padding:11px 18px;border-radius:12px;max-width:90vw}[hidden]{display:none!important}
+.bild{position:relative;aspect-ratio:16/9;background:#0b0910;border-radius:12px;overflow:hidden;display:grid;place-items:center;text-align:center}.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.bild i{position:absolute;left:10px;top:10px;background:var(--r);color:#2a0509;font:700 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:7px}#b_bild a{color:var(--s);font-weight:600}.wer{display:flex;gap:12px;align-items:center;flex:1;min-width:0}.wer .kreis{width:46px;height:46px;border-radius:50%;background:var(--ich,var(--s));color:#17101a;display:grid;place-items:center;font-size:21px;font-weight:800;flex:none}.wer h1{overflow-wrap:anywhere}@media(max-width:620px){.wer{flex:1 0 100%}#stand{flex:1}}.rang{display:inline-block;background:var(--h);color:var(--ich,var(--s));font-size:12px;font-weight:700;padding:2px 9px;border-radius:7px}
+.emo{height:28px;vertical-align:middle}
+.panik{width:100%;min-height:58px;font-size:17px}
+</style>
+<main>
+<section id="login" class="k"><h1 id="hallo">Willkommen im Team</h1>
+<p class="leise">Gib den Code ein, den du bekommen hast. Dann öffnet sich deine eigene Seite.</p>
+<form id="lf" style="display:block"><input id="code" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Code">
+<label class="leise"><input type="checkbox" id="merk" style="width:auto;min-height:0;margin:0 8px 0 0">Auf diesem Gerät merken</label><br><br>
+<button class="an">Los geht’s</button></form><p id="ls" class="leise" role="status"></p></section>
+<section id="app" hidden><div class="kopf"><div class="wer"><div class="kreis" id="kreis" aria-hidden="true"></div><div><h1 id="titel"></h1><span class="rang" id="rang"></span> <span id="unter" class="leise"></span></div></div><span id="stand" class="leise"></span><button id="raus">Abmelden</button></div>
+<div class="netz"><div class="spalte">
+<div class="k" id="b_bild"><div class="bild"><p id="bt" class="leise">Gerade nicht live.<br>Sobald es losgeht, siehst du hier das Bild.</p><img id="bi" alt="Bild vom Stream" hidden><i id="bl" hidden>LIVE</i></div><p class="leise" style="margin:10px 0 0">Alle paar Sekunden ein neues Bild. <a id="tw" target="_blank" rel="noopener" hidden>Mit Ton auf Twitch ansehen</a></p></div>
+<div class="k" id="b_sehen"><div class="zahlen" id="zahlen"></div></div>
+<div class="k" id="b_chat"><h2>Chat</h2><div id="chat"></div><form id="cf"><input id="ct" maxlength="380" placeholder="In den Chat schreiben" aria-label="In den Chat schreiben"><button class="an">Senden</button><button type="button" id="clip">Clip</button></form></div>
+</div><div class="spalte">
+<div class="k" id="b_bcode"><h2>Bann-Code</h2><div class="reihe" style="align-items:center"><b id="bc" style="font-size:28px;letter-spacing:.14em;font-variant-numeric:tabular-nums"></b><button id="bck">Kopieren</button><button id="bcn">Neuer Code</button></div><p class="leise" style="margin:8px 0 0">Gilt für einen Bann. Trials brauchen ihn für /bannadd in Discord. Ob gebannt wird, entscheidest du.</p><div id="antr"></div></div>
+<div class="k" id="b_team"><h2>Staff-Chat <span id="da" class="leise"></span></h2><div id="team"></div><form id="tmf"><input id="tmt" maxlength="390" placeholder="Nur fürs Team" aria-label="Nur fürs Team"><button class="an">Senden</button></form></div>
+<div class="k" id="b_verlauf"><h2>Verwarnungen und Banns</h2><div id="verlauf"></div></div>
+</div><div class="spalte dritte">
+<div class="k" id="b_panik"><button class="rot panik" id="panik">Alles ausblenden</button><p class="leise" style="margin:10px 0 0">Nur im Notfall. Das Bild geht weg und das Mikro wird stumm. Zurückschalten kann nur der Streamer.</p></div>
+<div class="k" id="b_stream"><h2>Aufnahme und Stream</h2><div class="reihe" id="stream"></div></div>
+<div class="k" id="b_szenen"><h2>Szenen</h2><div class="reihe" id="szenen"></div></div>
+<div class="k" id="b_ton"><h2>Ton</h2><div class="reihe" id="ton"></div></div>
+<div class="k" id="b_musik"><h2>Musik</h2><p id="lied" class="leise" style="margin:0 0 10px"></p><div class="reihe" id="musik"></div></div>
+<div class="k" id="b_sounds"><h2>Sounds</h2><div class="reihe" id="sounds"></div></div>
+<div class="k" id="b_titel"><h2>Titel und Spiel</h2><form id="tf" style="flex-wrap:wrap;margin:0"><input id="tt" maxlength="140" placeholder="Neuer Titel" aria-label="Neuer Titel" style="flex-basis:100%"><input id="ts" maxlength="80" placeholder="Spiel (kann leer bleiben)" aria-label="Spiel"><button>Ändern</button></form></div>
+<div class="k" id="b_befehle"><h2>Bot-Befehle</h2><div class="reihe" id="befehle"></div></div>
+</div></div></section><dialog id="akte"><div class="kopf" style="margin:0"><h1 id="aname" style="font-size:20px"></h1><button id="azu">Schließen</button></div><p id="azahl" class="leise" style="margin:6px 0 0"></p><div id="aliste"></div>
+<input id="agrund" maxlength="200" placeholder="Grund oder Notiz" aria-label="Grund oder Notiz" style="width:100%"><div class="reihe" id="aknoepfe" style="margin-top:10px"></div></dialog><div id="meld" role="status" hidden></div></main>
+<script>
+"use strict";
+const WER={};
+const VERMITTLER=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const $=i=>document.getElementById(i),E=new TextEncoder,D=new TextDecoder,ZEICHEN="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+// SHA-256 und HMAC von Hand: Der Browser gibt seine eigenen in lokalen Dateien nicht immer her
+const K=[],H0=[];(()=>{let n=2;const f=x=>(x-Math.floor(x))*2**32|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(H0.length<8)H0.push(f(Math.sqrt(n)));K.push(f(Math.cbrt(n)))}n++}})();
+function sha(b){const n=b.length,l=((n+8>>6)+1)*64,m=new Uint8Array(l),v=new DataView(m.buffer);m.set(b);m[n]=128;v.setUint32(l-4,n*8);v.setUint32(l-8,Math.floor(n/2**29));const h=H0.slice(),w=new Int32Array(64),r=(x,k)=>x>>>k|x<<32-k;
+for(let o=0;o<l;o+=64){for(let i=0;i<16;i++)w[i]=v.getInt32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=w[i-16]+(r(a,7)^r(a,18)^a>>>3)+w[i-7]+(r(c,17)^r(c,19)^c>>>10)|0}
+let[a,b2,c,d,e,f,g,q]=h;for(let i=0;i<64;i++){const t=q+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&b2^a&c^b2&c)|0;q=g;g=f;f=e;e=d+t|0;d=c;c=b2;b2=a;a=t+u|0}
+[a,b2,c,d,e,f,g,q].forEach((x,i)=>h[i]=h[i]+x|0)}const o=new Uint8Array(32),ov=new DataView(o.buffer);h.forEach((x,i)=>ov.setInt32(i*4,x));return o}
+const zus=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+function hmac(k,d){if(k.length>64)k=sha(k);const a=new Uint8Array(64).fill(0x36),b=new Uint8Array(64).fill(0x5c);k.forEach((x,i)=>{a[i]^=x;b[i]^=x});return sha(zus(b,sha(zus(a,d))))}
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+function schluessel(c){const s=E.encode([...c.toUpperCase()].filter(x=>ZEICHEN.includes(x)).join("")),k=z=>hmac(s,E.encode("sakura-studio-mod:"+z));return{kanal:"sakurastudio/"+hex(k("kanal")).slice(0,32),v:k("verschluesseln"),p:k("pruefen")}}
+function strom(k,n,d){const o=new Uint8Array(d.length);for(let i=0;i*32<d.length;i++){const z=new Uint8Array(4);new DataView(z.buffer).setUint32(0,i);const s=hmac(k,zus(n,z));for(let j=0;j<32&&i*32+j<d.length;j++)o[i*32+j]=d[i*32+j]^s[j]}return o}
+function zu(k,x,r){const n=crypto.getRandomValues(new Uint8Array(16)),c=strom(k.v,n,E.encode(JSON.stringify(x))),b=zus(n,c,hmac(k.p,zus(E.encode(r),n,c)));let s="";for(const y of b)s+=String.fromCharCode(y);return E.encode(btoa(s))}
+function auf(k,b,r){b=Uint8Array.from(atob(D.decode(b)),x=>x.charCodeAt(0));const n=b.slice(0,16),c=b.slice(16,-32),m=b.slice(-32),w=hmac(k.p,zus(E.encode(r),n,c));let f=0;for(let i=0;i<32;i++)f|=m[i]^w[i];if(b.length<49||f)throw 0;return JSON.parse(D.decode(strom(k.v,n,c)))}
+const feld=s=>{const b=E.encode(s);return zus(new Uint8Array([b.length>>8,b.length&255]),b)};
+function paket(a,d){const l=[];let n=d.length;do{l.push(n&127|(n>127?128:0));n>>=7}while(n);return zus(new Uint8Array([a,...l]),d)}
+
+let S=null,lage=null,an="",nr=0,sitz="",zuletzt=0,leitungen=new Set,ende=()=>{},letzteLage="";
+const zufall=()=>hex(crypto.getRandomValues(new Uint8Array(9)));
+function verbinden(url,lauf){let puffer=new Uint8Array(0),ws,ping;
+ try{ws=new WebSocket(url,"mqtt")}catch{return}
+ ws.binaryType="arraybuffer";ws.onopen=()=>ws.send(paket(16,zus(feld("MQTT"),new Uint8Array([4,2,0,40]),feld("sam"+zufall()))));
+ ws.onmessage=m=>{puffer=zus(puffer,new Uint8Array(m.data));for(;;){let n=0,i=1;for(;;i++){if(i>=puffer.length)return;n|=(puffer[i]&127)<<7*(i-1);if(!(puffer[i]&128))break;if(i>4)return ws.close()}
+  if(puffer.length<i+1+n)return;const a=puffer[0]>>4,d=puffer.slice(i+1,i+1+n);puffer=puffer.slice(i+1+n);
+  if(a===2){if(d[1])return ws.close();ws.send(paket(130,zus(new Uint8Array([0,1]),feld(S.kanal+"/ab"),new Uint8Array([0]))));leitungen.add(ws);ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([192,0])),25000);hallo()}
+  else if(a===3){const l=d[0]<<8|d[1];try{kommt(auf(S,d.slice(2+l),"ab"))}catch{}}}};
+ ws.onclose=()=>{leitungen.delete(ws);clearInterval(ping);if(lauf===sitz)setTimeout(()=>lauf===sitz&&verbinden(url,lauf),4000)}}
+function raus(x){if(!S)return;const d=paket(48,zus(feld(S.kanal+"/auf"),zu(S,{...x,n:nr++,s:sitz,an},"auf")));leitungen.forEach(w=>w.readyState===1&&w.send(d))}
+const hallo=()=>raus({art:"hallo"});
+function kommt(d){if(d.art==="start"){if(d.fuer!==sitz)return;an=d.an;zuletzt=Date.now();ich(d);$("login").hidden=true;$("app").hidden=false;return raus({art:"da"})}
+ if(d.art==="bild")return bild(d);if(d.art==="nein")return meld(d.text);if(d.art==="akte")return akte(d);if(d.art==="ok")return;if(d.art==="stand"){if(d.an!==an)return hallo();zuletzt=Date.now();lage=d;malen()}}
+function ich(d){const n=d.name||WER.name||"du";let h=0;for(const c of n)h=(h*31+c.codePointAt(0))%360;document.documentElement.style.setProperty("--ich",`hsl(${h} 85% 76%)`);$("kreis").textContent=[...n][0].toUpperCase();$("titel").textContent="Hallo "+n+"!";
+ $("rang").textContent=d.rang||"";$("rang").hidden=!d.rang;$("unter").textContent="Team von "+(d.kanal||"deinem Freund");document.title="Seite von "+n;const t=/^\w{2,30}$/.test(d.twitch||"");$("tw").hidden=!t;if(t)$("tw").href="https://www.twitch.tv/"+d.twitch}
+let bildUm=0;function bild(d){if(d.an!==an||!/^[\w+/=]+$/.test(d.jpg))return;bildUm=Date.now();$("bi").src="data:image/jpeg;base64,"+d.jpg;$("bi").hidden=$("bl").hidden=false}
+setInterval(()=>{if(Date.now()-bildUm>12000||lage&&!lage.live){$("bi").hidden=$("bl").hidden=true;$("bt").innerHTML=lage&&lage.live?"Du bist verbunden. Das Bild kommt gleich.":"Gerade nicht live.<br>Sobald es losgeht, siehst du hier das Bild."}},1500);
+if(WER.name)$("hallo").textContent="Hallo "+WER.name+"!";
+let mt;function meld(t){$("meld").textContent=t;$("meld").hidden=false;clearTimeout(mt);mt=setTimeout(()=>$("meld").hidden=true,5000)}
+const tu=(was,wert="")=>raus({art:"tu",was,wert});
+function knoepfe(ziel,l){ziel.replaceChildren(...l.map(([t,c,was,wert,frage])=>{const b=document.createElement("button");b.textContent=t;b.className=c||"";b.onclick=()=>(!frage||confirm(frage))&&tu(was,wert);return b}))}
+const ART={warnung:"Verwarnung",pause:"Pause",bann:"Bann",frei:"Bann aufgehoben",geloescht:"Nachricht gelöscht",kick:"Kick",notiz:"Notiz"},FA={warnung:"#ffc46b",bann:"#ff6c7d",kick:"#ff6c7d",frei:"#7fdca4",notiz:"#8fc4ff"};
+const el=(n,t,k)=>{const x=document.createElement(n);if(t!==undefined)x.textContent=t;if(k)x.className=k;return x},zeit=t=>{const d=new Date(t*1000),h=Date.now()-d<72e6;return d.toLocaleString("de",h?{hour:"2-digit",minute:"2-digit"}:{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})},
+lang=s=>s>=172800?(s/86400|0)+" Tage":s>=86400?"1 Tag":s>=3600?(s/3600|0)+" Std.":Math.max(1,s/60|0)+" Min.";
+let offen="";const zeigAkte=u=>{if(u&&lage.darf.includes("team")){offen=u;tu("akte",u)}};
+function eintrag(x,mitName){const p=el("p"),a=el("b",ART[x.art]+(x.sek?" "+lang(x.sek):""));a.style.color=FA[x.art]||"var(--s)";p.append(el("time",zeit(x.t))," ");if(mitName){const n=el("button",x.name,"name");n.onclick=()=>zeigAkte(x.uid);p.append(n," ")}p.append(a," "+x.text+" ",el("span",x.wer.startsWith("auf ")?"("+x.wer+")":"("+x.wer+", "+x.wo+")","leise"));return p}
+function akte(d){if(d.uid!==offen)return;$("aname").textContent=d.name||"Unbekannt";$("azahl").textContent="Verwarnungen: "+d.zahl[0]+" · Pausen: "+d.zahl[1]+" · Banns: "+d.zahl[2]+(d.gebannt?" · gerade gebannt":"");
+ const l=[...d.e.map(x=>[x.t,eintrag(x)]),...d.zeilen.map(([t,x])=>{const p=el("p");p.append(el("time",zeit(t))," schrieb: "+x);return[t,p]})].sort((a,b)=>b[0]-a[0]).map(x=>x[1]);$("aliste").replaceChildren(...(l.length?l:[el("p","Nichts eingetragen.","leise")]));
+ const k=[["Notiz speichern","","notiz"]];if(lage.darf.includes("strafen")&&!d.uid.startsWith("dc"))k.push(["Verwarnen","","warnen"],d.gebannt?["Bann aufheben","","entbannen"]:["Bannen","rot","bann"]);
+ const tr=lage.darf.includes("warnen")&&!lage.darf.includes("strafen")&&!d.uid.startsWith("dc");if(tr){k.push(["Verwarnen","","warnen"]);if(!d.gebannt)k.push(["Bann beantragen","rot","bann_code"])}
+ $("aknoepfe").replaceChildren(...k.map(([t,c,w])=>{const b=el("button",t,c);b.onclick=()=>{const g=$("agrund").value.trim();if(w==="bann_code"&&!g)return meld("Bitte schreib dazu, warum.");if(w==="bann"&&!confirm(d.name+" für immer bannen?"))return;tu(w,d.uid+"\n"+g);$("agrund").value="";setTimeout(()=>offen===d.uid&&tu("akte",d.uid),900)};return b}));if(!$("akte").open)$("akte").showModal()}
+function worte(t,em){return t.split(" ").flatMap(w=>{const i=Object.hasOwn(em,w)?em[w]:"";if(!/^[\w-]{1,120}$/.test(i))return[w+" "];const b=el("img");b.src="https://static-cdn.jtvnw.net/emoticons/v2/"+i+"/default/dark/2.0";b.alt=b.title=w;b.className="emo";return[b," "]})}
+const uhr=s=>[s/3600|0,(s/60|0)%60,s%60].map((x,i)=>i?String(x).padStart(2,"0"):x).join(":");
+function malen(){const d=lage,o=JSON.stringify({...d,live_s:0,prozessor:0});$("stand").textContent=d.live?"Live"+(d.live_s?" seit "+uhr(d.live_s):""):"Nicht live";$("stand").style.color=d.live?"var(--ok)":"";
+ if(d.zuschauer!==undefined){const z=[["Zuschauer",d.live?d.zuschauer:"–"],["Höchstwert",d.spitze||"–"],["Follower",d.follower||"–"],["Nachrichten",d.nachrichten],["Szene",d.szene],["Letzter Follower",d.letzter],["Bilder verloren",d.verloren],["PC-Last",d.prozessor+" %"]];
+  $("zahlen").replaceChildren(...z.map(([n,w])=>{const x=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=w;s.textContent=n;s.className="leise";x.append(b,s);return x}))}
+ if(o===letzteLage)return;letzteLage=o;
+ $("b_verlauf").hidden=!d.darf.includes("team");for(const r of["bild","sehen","chat","bcode","team","panik","stream","szenen","ton","musik","sounds","titel","befehle"])$("b_"+r).hidden=!d.darf.includes(r);
+ $("panik").textContent=d.panik?"Alles ist ausgeblendet":"Alles ausblenden";$("panik").disabled=d.panik;
+ knoepfe($("szenen"),(d.szenen||[]).map(s=>[s,s===d.szene?"an":"","szene",s]));
+ knoepfe($("ton"),(d.ton||[]).map(([n,st])=>[n+(st?": stumm":""),st?"rot":"","stumm",n]));
+ $("lied").textContent=d.musik||"Keine Musik";knoepfe($("musik"),[["Zurück","","musik_zurueck",""],["Pause / Weiter","","musik_pause",""],["Nächstes","","musik_weiter",""]]);
+ knoepfe($("sounds"),[["Sounds stoppen","rot","klang_stopp",""],...(d.klaenge||[]).map(s=>[s,"","klang",s])]);
+ knoepfe($("befehle"),(d.befehle||[]).map(([w,a])=>[w,a?"an":"","befehl",w]));
+ knoepfe($("stream"),[[d.live?"Stream beenden":"Live gehen",d.live?"rot":"","stream","",d.live?"Den Stream wirklich beenden?":"Den Stream wirklich starten?"],[d.aufnahme?"Aufnahme beenden":"Aufnehmen",d.aufnahme?"rot":"","aufnahme",""]]);
+ if(d.bcode){$("bc").textContent=d.bcode;$("antr").replaceChildren(...d.antraege.map(([c,n,g,v])=>{const z=el("div"),p=el("p"),r=el("div",undefined,"reihe");z.style.cssText="background:var(--h);border-radius:12px;padding:12px;margin-top:10px;overflow-wrap:anywhere";p.style.margin="0 0 10px";p.append(el("b",n),el("span"," soll gebannt werden: "+g+" "),el("span",v?"(von "+v+")":"","leise"));knoepfe(r,[["Bannen","rot","antrag_ja",c,n+" wirklich bannen?"],["Ablehnen","","antrag_nein",c]]);r.querySelectorAll("button:not(.rot)").forEach(b=>b.style.background="var(--l)");z.append(p,r);return z}))}
+ if(d.team){const c=$("team"),unten=c.scrollHeight-c.scrollTop-c.clientHeight<60;$("da").textContent="· da: "+d.da.join(", ");c.replaceChildren(...d.team.map(([t,w,x])=>{const z=el("div"),p=el("p"),b=el("b",w+": ");b.style.color=w===d.ich?"var(--s)":"#8fc4ff";p.append(b,x);z.append(el("time",zeit(t)),p);return z}));if(unten)c.scrollTop=c.scrollHeight;
+  const v=d.verlauf.slice().reverse().map(([t,name,uid,art,text,wer,wo,sek])=>eintrag({t,name,uid,art,text,wer,wo,sek},1));$("verlauf").replaceChildren(...(v.length?v:[el("p","Noch keine.","leise")]))}
+ if(d.chat){const c=$("chat"),unten=c.scrollHeight-c.scrollTop-c.clientHeight<60;c.replaceChildren(...d.chat.map(([id,n,t,f,m,wo,uid,za,em])=>{const z=document.createElement("div"),p=document.createElement("p"),b=el(uid?"button":"b",n+(m?" (Mod)":"")+":",uid?"name":"");if(uid)b.onclick=()=>zeigAkte(uid);if(za[0])p.append(el("span",za[0]+"× verwarnt","marke"));if(za[1]+za[2])p.append(el("span",(za[1]+za[2])+"× gesperrt","marke b"));
+  if(/^#[0-9a-f]{6}$/i.test(f))b.style.color="color-mix(in srgb,"+f+" 70%,white)";p.append(b," ",...worte(t,em||{}));z.append(p);
+  if(wo==="twitch"&&id&&!m)for(const[x,w,q]of[["Löschen","weg",""],["10 Min. sperren","sperren",n+" für 10 Minuten sperren?"]]){const k=document.createElement("button");k.textContent=x;k.onclick=()=>(!q||confirm(q))&&tu(w,id);z.append(k)}return z}));if(unten)c.scrollTop=c.scrollHeight}}
+function start(c){S=schluessel(c);sitz=zufall();an="";nr=0;letzteLage="";zuletzt=0;$("ls").textContent="Verbinde …";const l=sitz;VERMITTLER.forEach(u=>verbinden(u,l));
+ setTimeout(()=>{if(l===sitz&&!an)$("ls").textContent="Noch keine Antwort. Ist Sakura Studio beim Streamer offen und stimmt der Code? Ich versuche es weiter."},9000)}
+function schluss(){sitz="";leitungen.forEach(w=>w.close());leitungen.clear();S=null;$("app").hidden=true;$("login").hidden=false;$("ls").textContent=""}
+$("lf").onsubmit=e=>{e.preventDefault();const c=$("code").value;if([...c.toUpperCase()].filter(x=>ZEICHEN.includes(x)).length!==28)return $("ls").textContent="Der Code hat 28 Zeichen. Kopier ihn am besten ganz.";
+ try{$("merk").checked?localStorage.setItem("code",c):localStorage.removeItem("code")}catch{}leitungen.forEach(w=>w.close());leitungen.clear();start(c)};
+$("raus").onclick=()=>{try{localStorage.removeItem("code")}catch{}$("code").value="";schluss()};
+$("cf").onsubmit=e=>{e.preventDefault();const t=$("ct").value.trim();if(t)tu("schreiben",t);$("ct").value=""};$("clip").onclick=()=>tu("clip");
+$("bcn").onclick=()=>confirm("Einen neuen Code machen? Der alte gilt dann nicht mehr.")&&tu("bcode_neu");$("bck").onclick=()=>navigator.clipboard?navigator.clipboard.writeText($("bc").textContent).then(()=>meld("Kopiert."),()=>meld("Kopieren geht hier nicht.")):meld("Kopieren geht hier nicht.");
+$("tmf").onsubmit=e=>{e.preventDefault();const t=$("tmt").value.trim();if(t)tu("team",t);$("tmt").value=""};$("azu").onclick=()=>$("akte").close();$("akte").onclose=()=>offen="";
+$("tf").onsubmit=e=>{e.preventDefault();if($("tt").value.trim())tu("titel",$("tt").value.trim()+"\n"+$("ts").value.trim())};$("panik").onclick=()=>tu("panik");
+setInterval(()=>{if(!S)return;if(an){raus({art:"da"});if(Date.now()-zuletzt>14000){$("stand").textContent="Keine Verbindung zum Studio";$("stand").style.color="var(--r)";hallo()}}else hallo()},5000);
+try{const c=localStorage.getItem("code");if(c){$("code").value=c;$("merk").checked=true;start(c)}}catch{}
+</script></html>
