@@ -51,7 +51,10 @@ textarea,select{font:inherit;color:inherit;background:var(--h);border:1px solid 
 <div class="k" id="b_stream"><h2>Aufnahme und Stream</h2><div class="reihe" id="stream"></div></div>
 <div class="k" id="b_szenen"><h2>Szenen</h2><div class="reihe" id="szenen"></div></div>
 <div class="k" id="b_ton"><h2>Ton</h2><div class="reihe" id="ton"></div></div>
-<div class="k" id="b_musik"><h2>Musik</h2><p id="lied" class="leise" style="margin:0 0 10px"></p><div class="reihe" id="musik"></div></div>
+<div class="k" id="b_musik"><h2>Musik</h2><p id="lied" style="margin:0;font-weight:700;overflow-wrap:anywhere"></p><p id="mautor" class="leise" style="margin:0 0 8px"></p><div id="mzeit" class="leise" style="font-size:13px;margin:0 0 10px" hidden><div style="height:5px;border-radius:3px;background:var(--h);overflow:hidden;margin-bottom:4px"><div id="mbalken" style="height:100%;width:0;background:var(--s)"></div></div><span id="mpos"></span></div><div class="reihe" id="musik"></div>
+<div id="mmehr" hidden><label class="leise" for="ml" style="display:block;margin:14px 0 4px"><span id="mlt">Lautstärke</span>: <b id="mlz" style="color:var(--w)"></b></label><input type="range" id="ml" min="0" max="100" style="width:100%;padding:0;accent-color:var(--s)">
+<div id="mlink"><form id="mf"><input id="mu" placeholder="Link von YouTube zu einem Lied" aria-label="Link von YouTube zu einem Lied" autocomplete="off"><button class="an">Jetzt spielen</button><button type="button" id="md">Danach</button></form></div><p id="mw" class="leise" style="margin:10px 0 0;overflow-wrap:anywhere"></p>
+<input id="ms" placeholder="Lied in der Liste suchen" aria-label="Lied in der Liste suchen" style="width:100%;margin:12px 0 8px"><div id="mliste" style="max-height:290px;overflow-y:auto;display:grid;gap:4px"></div></div></div>
 <div class="k" id="b_sounds"><h2>Sounds</h2><div class="reihe" id="sounds"></div></div>
 <div class="k" id="b_titel"><h2>Titel und Spiel</h2><form id="tf" style="flex-wrap:wrap;margin:0"><input id="tt" maxlength="140" placeholder="Neuer Titel" aria-label="Neuer Titel" style="flex-basis:100%"><input id="ts" maxlength="80" placeholder="Spiel (kann leer bleiben)" aria-label="Spiel"><button>Ändern</button></form></div>
 <div class="k" id="b_befehle"><h2>Bot-Befehle</h2><p class="leise" style="margin:0 0 10px;font-size:13px">Antippen schaltet einen Befehl an oder aus.</p><div class="reihe" id="befehle"></div></div>
@@ -120,7 +123,21 @@ function akte(d){if(d.uid!==offen)return;$("aname").textContent=d.name||"Unbekan
  $("aknoepfe").replaceChildren(...k.map(([t,c,w])=>{const b=el("button",t,c);b.onclick=()=>{const g=$("agrund").value.trim();if(w==="bann_code"&&!g)return meld("Bitte schreib dazu, warum.");if(w==="bann"&&!confirm(d.name+" für immer bannen?"))return;tu(w,d.uid+"\n"+g);$("agrund").value="";setTimeout(()=>offen===d.uid&&tu("akte",d.uid),900)};return b}));if(!$("akte").open)$("akte").showModal()}
 function worte(t,em){return t.split(" ").flatMap(w=>{const i=Object.hasOwn(em,w)?em[w]:"";if(!/^[\w-]{1,120}$/.test(i))return[w+" "];const b=el("img");b.src="https://static-cdn.jtvnw.net/emoticons/v2/"+i+"/default/dark/2.0";b.alt=b.title=w;b.className="emo";return[b," "]})}
 const uhr=s=>[s/3600|0,(s/60|0)%60,s%60].map((x,i)=>i?String(x).padStart(2,"0"):x).join(":");
-function malen(){const d=lage,o=JSON.stringify({...d,live_s:0,prozessor:0});$("stand").textContent=d.live?"Live"+(d.live_s?" seit "+uhr(d.live_s):""):"Nicht live";$("stand").style.color=d.live?"var(--ok)":"";
+let mSync=[0,0],mZieh=0,mSend=0,mWert=0;
+const mz=s=>(s/60|0)+":"+String((s|0)%60).padStart(2,"0");
+function mUhr(){const M=lage&&lage.musikp;if(!M||!M.dauer){$("mzeit").hidden=true;return}const p=Math.min(M.dauer,mSync[1]+(M.pause?0:(Date.now()-mSync[0])/1000));$("mzeit").hidden=false;$("mbalken").style.width=100*p/M.dauer+"%";$("mpos").textContent=mz(p)+" von "+mz(M.dauer)}
+setInterval(mUhr,1000);
+function mListe(){const M=lage&&lage.musikp;if(!M)return;const s=$("ms").value.trim().toLowerCase(),c=$("mliste"),o=c.scrollTop,l=M.liste.filter(x=>!s||x[1].toLowerCase().includes(s));
+ c.replaceChildren(...(l.length?l.map(([i,t,j])=>{const b=el("button",(j?"▶ ":"")+t,j?"an":"");b.style.cssText="text-align:left;font-weight:500;min-height:36px;padding:6px 12px";b.onclick=()=>tu("musik_lied",i);return b}):[el("p",M.liste.length?"Nichts gefunden.":"Die Liste ist leer.","leise")]));c.scrollTop=o}
+function musikMalen(d){const M=d.musikp;$("lied").textContent=M?M.titel||"Keine Musik":d.musik||"Keine Musik";$("mautor").textContent=M?M.autor:"";
+ knoepfe($("musik"),[["Zurück","","musik_zurueck",""],[M?(M.pause||!M.titel?"Weiter":"Pause"):"Pause / Weiter","an","musik_pause",""],["Nächstes","","musik_weiter",""],...(M?[["Wiederholen",M.wdh?"an":"","musik_wdh",""]]:[])]);
+ $("mmehr").hidden=!M;if(!M)return;$("mlt").textContent=M.stream?"Lautstärke im Stream":"Lautstärke";if(Date.now()-mZieh>2500){$("ml").value=M.laut;$("mlz").textContent=M.laut+" %"}
+ $("mlink").hidden=!M.yt;$("mw").hidden=!M.wunsch.length;$("mw").textContent="Kommt danach: "+M.wunsch.join(", ");$("ms").hidden=M.liste.length<8;mListe();mUhr()}
+$("ms").oninput=mListe;
+$("ml").oninput=()=>{mZieh=Date.now();mWert=$("ml").value;$("mlz").textContent=mWert+" %";clearTimeout(mSend);mSend=setTimeout(()=>tu("musik_laut",mWert),350)};
+function mLink(wie){const u=$("mu").value.trim();if(!/youtu\.?be/.test(u))return meld("Bitte einen Link von YouTube einfügen.");tu("musik_link",wie+"\n"+u);$("mu").value=""}
+$("mf").onsubmit=e=>{e.preventDefault();mLink("jetzt")};$("md").onclick=()=>mLink("danach");
+function malen(){const d=lage,o=JSON.stringify({...d,live_s:0,prozessor:0,musikp:d.musikp&&{...d.musikp,pos:0}});if(d.musikp)mSync=[Date.now(),d.musikp.pos];$("stand").textContent=d.live?"Live"+(d.live_s?" seit "+uhr(d.live_s):""):"Nicht live";$("stand").style.color=d.live?"var(--ok)":"";
  if(d.zuschauer!==undefined){const z=[["Zuschauer",d.live?d.zuschauer:"–"],["Höchstwert",d.spitze||"–"],["Follower",d.follower||"–"],["Nachrichten",d.nachrichten],["Szene",d.szene],["Letzter Follower",d.letzter],["Bilder verloren",d.verloren],["PC-Last",d.prozessor+" %"]];
   $("zahlen").replaceChildren(...z.map(([n,w])=>{const x=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=w;s.textContent=n;s.className="leise";x.append(b,s);return x}))}
  if(o===letzteLage)return;letzteLage=o;
@@ -129,7 +146,7 @@ function malen(){const d=lage,o=JSON.stringify({...d,live_s:0,prozessor:0});$("s
  $("panik").textContent=d.panik?"Alles ist ausgeblendet":"Alles ausblenden";$("panik").disabled=d.panik;
  knoepfe($("szenen"),(d.szenen||[]).map(s=>[s,s===d.szene?"an":"","szene",s]));
  knoepfe($("ton"),(d.ton||[]).map(([n,st])=>[n+(st?": stumm":""),st?"rot":"","stumm",n]));
- $("lied").textContent=d.musik||"Keine Musik";knoepfe($("musik"),[["Zurück","","musik_zurueck",""],["Pause / Weiter","","musik_pause",""],["Nächstes","","musik_weiter",""]]);
+ musikMalen(d);
  knoepfe($("sounds"),[["Sounds stoppen","rot","klang_stopp",""],...(d.klaenge||[]).map(s=>[s,"","klang",s])]);
  knoepfe($("befehle"),(d.befehle||[]).map(([w,a])=>[w,a?"an":"","befehl",w]));
  knoepfe($("stream"),[...(d.live||d.startet?[0]:[]).map(()=>[d.live?"Stream beenden":"Live gehen",d.live?"rot":"","stream","",d.live?"Den Stream wirklich beenden?":"Den Stream wirklich starten?"]),[d.aufnahme?"Aufnahme beenden":"Aufnehmen",d.aufnahme?"rot":"","aufnahme",""]]);
