@@ -27,7 +27,11 @@ form{display:flex;gap:8px;margin-top:10px}form input{flex:1;min-width:0}#login{m
 <form id="lf" style="display:block"><input id="code" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Code">
 <label class="leise"><input type="checkbox" id="merk" style="width:auto;min-height:0;margin:0 8px 0 0">Auf diesem Gerät merken</label><br><br>
 <button class="an">Los geht’s</button></form><p id="ls" class="leise" role="status"></p></section>
-<section id="app" hidden><div class="kopf"><div class="wer"><div class="kreis" id="kreis" aria-hidden="true"></div><div><h1 id="titel"></h1><span class="rang" id="rang"></span> <span id="unter" class="leise"></span></div></div><span id="stand" class="leise"></span><button id="raus">Abmelden</button></div>
+<section id="twl" class="k" style="max-width:520px;margin:12vh auto 0" hidden><h1 id="twh">Jetzt noch Twitch</h1>
+<p class="leise">Melde dich einmal mit deinem Twitch-Konto an. Dann schreibst du unter deinem eigenen Namen in den Chat. Die Seite darf nur Chat-Nachrichten für dich senden. Dein Passwort gibst du nur bei Twitch ein.</p>
+<div id="tws"><button class="an" id="twb">Mit Twitch anmelden</button></div><div id="twc" hidden><p style="margin:0 0 4px">Dein Code:</p><b id="twcode" style="font-size:30px;letter-spacing:.14em"></b><p class="leise">Öffne Twitch und bestätige diesen Code. Danach geht es hier von selbst weiter.</p><a id="twa" target="_blank" rel="noopener" class="an" style="display:inline-block;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none">Twitch öffnen</a></div>
+<p id="twf" class="leise" role="status"></p><button id="twraus">Anderen Code eingeben</button></section>
+<section id="app" hidden><div class="kopf"><div class="wer"><div class="kreis" id="kreis" aria-hidden="true"></div><div><h1 id="titel"></h1><span class="rang" id="rang"></span> <span id="unter" class="leise"></span></div></div><span id="stand" class="leise"></span><button id="twweg" hidden>Twitch wechseln</button><button id="raus">Abmelden</button></div>
 <div class="netz"><div class="spalte">
 <div class="k" id="b_bild"><div class="bild"><p id="bt" class="leise">Gerade nicht live.<br>Sobald es losgeht, siehst du hier das Bild.</p><img id="bi" alt="Bild vom Stream" hidden><i id="bl" hidden>LIVE</i></div><p class="leise" style="margin:10px 0 0">Alle paar Sekunden ein neues Bild. <a id="tw" target="_blank" rel="noopener" hidden>Mit Ton auf Twitch ansehen</a></p></div>
 <div class="k" id="b_sehen"><div class="zahlen" id="zahlen"></div></div>
@@ -80,8 +84,9 @@ function verbinden(url,lauf){let puffer=new Uint8Array(0),ws,ping;
  ws.onclose=()=>{leitungen.delete(ws);clearInterval(ping);if(lauf===sitz)setTimeout(()=>lauf===sitz&&verbinden(url,lauf),4000)}}
 function raus(x){if(!S)return;const d=paket(48,zus(feld(S.kanal+"/auf"),zu(S,{...x,n:nr++,s:sitz,an},"auf")));leitungen.forEach(w=>w.readyState===1&&w.send(d))}
 const hallo=()=>raus({art:"hallo"});
-function kommt(d){if(d.art==="start"){if(d.fuer!==sitz)return;an=d.an;zuletzt=Date.now();ich(d);$("login").hidden=true;$("app").hidden=false;return raus({art:"da"})}
- if(d.art==="bild")return bild(d);if(d.art==="nein")return meld(d.text);if(d.art==="akte")return akte(d);if(d.art==="ok")return;if(d.art==="stand"){if(d.an!==an)return hallo();zuletzt=Date.now();lage=d;malen()}}
+function kommt(d){if(d.art==="start"){if(d.fuer!==sitz)return;an=d.an;zuletzt=Date.now();ich(d);$("login").hidden=true;return raus({art:"da"})}
+ if(d.art==="bild")return bild(d);if(d.art==="twcode")return twcode(d);if(d.art==="nein")return meld(d.text);if(d.art==="akte")return akte(d);if(d.art==="ok")return;if(d.art==="stand"){if(d.an!==an)return hallo();zuletzt=Date.now();lage=d;const f=!!(d.twitch&&d.twitch.fehlt);$("twl").hidden=!f;$("app").hidden=f;if(!f){$("tws").hidden=false;$("twc").hidden=true;$("twf").textContent=""}malen()}}
+function twcode(d){const ok=d.code&&/^https:\/\/www\.twitch\.tv\//.test(d.url);$("tws").hidden=!!ok;$("twc").hidden=!ok;$("twb").disabled=false;$("twf").textContent=d.fehler||"";if(ok){$("twcode").textContent=d.code;$("twa").href=d.url}}
 function ich(d){const n=d.name||WER.name||"du";let h=0;for(const c of n)h=(h*31+c.codePointAt(0))%360;document.documentElement.style.setProperty("--ich",`hsl(${h} 85% 76%)`);$("kreis").textContent=[...n][0].toUpperCase();$("titel").textContent="Hallo "+n+"!";
  $("rang").textContent=d.rang||"";$("rang").hidden=!d.rang;$("unter").textContent="Team von "+(d.kanal||"deinem Freund");document.title="Seite von "+n;const t=/^\w{2,30}$/.test(d.twitch||"");$("tw").hidden=!t;if(t)$("tw").href="https://www.twitch.tv/"+d.twitch}
 let bildUm=0;function bild(d){if(d.an!==an||!/^[\w+/=]+$/.test(d.jpg))return;bildUm=Date.now();$("bi").src="data:image/jpeg;base64,"+d.jpg;$("bi").hidden=$("bl").hidden=false}
@@ -106,6 +111,7 @@ function malen(){const d=lage,o=JSON.stringify({...d,live_s:0,prozessor:0});$("s
  if(d.zuschauer!==undefined){const z=[["Zuschauer",d.live?d.zuschauer:"–"],["Höchstwert",d.spitze||"–"],["Follower",d.follower||"–"],["Nachrichten",d.nachrichten],["Szene",d.szene],["Letzter Follower",d.letzter],["Bilder verloren",d.verloren],["PC-Last",d.prozessor+" %"]];
   $("zahlen").replaceChildren(...z.map(([n,w])=>{const x=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=w;s.textContent=n;s.className="leise";x.append(b,s);return x}))}
  if(o===letzteLage)return;letzteLage=o;
+ const tn=d.twitch&&d.twitch.name;$("twweg").hidden=!tn;$("ct").placeholder=tn?"Als "+tn+" schreiben":"In den Chat schreiben";
  $("b_verlauf").hidden=!d.darf.includes("team");for(const r of["bild","sehen","chat","bcode","team","panik","stream","szenen","ton","musik","sounds","titel","befehle"])$("b_"+r).hidden=!d.darf.includes(r);
  $("panik").textContent=d.panik?"Alles ist ausgeblendet":"Alles ausblenden";$("panik").disabled=d.panik;
  knoepfe($("szenen"),(d.szenen||[]).map(s=>[s,s===d.szene?"an":"","szene",s]));
@@ -122,13 +128,13 @@ function malen(){const d=lage,o=JSON.stringify({...d,live_s:0,prozessor:0});$("s
   if(wo==="twitch"&&id&&!m)for(const[x,w,q]of[["Löschen","weg",""],["10 Min. sperren","sperren",n+" für 10 Minuten sperren?"]]){const k=document.createElement("button");k.textContent=x;k.onclick=()=>(!q||confirm(q))&&tu(w,id);z.append(k)}return z}));if(unten)c.scrollTop=c.scrollHeight}}
 function start(c){S=schluessel(c);sitz=zufall();an="";nr=0;letzteLage="";zuletzt=0;$("ls").textContent="Verbinde …";const l=sitz;VERMITTLER.forEach(u=>verbinden(u,l));
  setTimeout(()=>{if(l===sitz&&!an)$("ls").textContent="Noch keine Antwort. Ist Sakura Studio beim Streamer offen und stimmt der Code? Ich versuche es weiter."},9000)}
-function schluss(){sitz="";leitungen.forEach(w=>w.close());leitungen.clear();S=null;$("app").hidden=true;$("login").hidden=false;$("ls").textContent=""}
+function schluss(){sitz="";leitungen.forEach(w=>w.close());leitungen.clear();S=null;$("app").hidden=$("twl").hidden=true;$("login").hidden=false;$("ls").textContent=""}
 $("lf").onsubmit=e=>{e.preventDefault();const c=$("code").value;if([...c.toUpperCase()].filter(x=>ZEICHEN.includes(x)).length!==28)return $("ls").textContent="Der Code hat 28 Zeichen. Kopier ihn am besten ganz.";
  try{$("merk").checked?localStorage.setItem("code",c):localStorage.removeItem("code")}catch{}leitungen.forEach(w=>w.close());leitungen.clear();start(c)};
 $("raus").onclick=()=>{try{localStorage.removeItem("code")}catch{}$("code").value="";schluss()};
 $("cf").onsubmit=e=>{e.preventDefault();const t=$("ct").value.trim();if(t)tu("schreiben",t);$("ct").value=""};$("clip").onclick=()=>tu("clip");
 $("bcn").onclick=()=>confirm("Einen neuen Code machen? Der alte gilt dann nicht mehr.")&&tu("bcode_neu");$("bck").onclick=()=>navigator.clipboard?navigator.clipboard.writeText($("bc").textContent).then(()=>meld("Kopiert."),()=>meld("Kopieren geht hier nicht.")):meld("Kopieren geht hier nicht.");
-$("tmf").onsubmit=e=>{e.preventDefault();const t=$("tmt").value.trim();if(t)tu("team",t);$("tmt").value=""};$("azu").onclick=()=>$("akte").close();$("akte").onclose=()=>offen="";
+$("tmf").onsubmit=e=>{e.preventDefault();const t=$("tmt").value.trim();if(t)tu("team",t);$("tmt").value=""};$("twb").onclick=()=>{$("twb").disabled=true;$("twf").textContent="Einen Moment …";tu("tw_login");setTimeout(()=>$("twb").disabled=false,8000)};$("twraus").onclick=()=>$("raus").click();$("twweg").onclick=()=>confirm("Mit einem anderen Twitch-Konto anmelden?")&&tu("tw_weg");$("azu").onclick=()=>$("akte").close();$("akte").onclose=()=>offen="";
 $("tf").onsubmit=e=>{e.preventDefault();if($("tt").value.trim())tu("titel",$("tt").value.trim()+"\n"+$("ts").value.trim())};$("panik").onclick=()=>tu("panik");
 setInterval(()=>{if(!S)return;if(an){raus({art:"da"});if(Date.now()-zuletzt>14000){$("stand").textContent="Keine Verbindung zum Studio";$("stand").style.color="var(--r)";hallo()}}else hallo()},5000);
 try{const c=localStorage.getItem("code");if(c){$("code").value=c;$("merk").checked=true;start(c)}}catch{}
