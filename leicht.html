@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sakura Leicht Fernsteuerung</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https://static-cdn.jtvnw.net https://cdn.7tv.app https://cdn.betterttv.net https://cdn.frankerfacez.com https://muf2n.github.io; connect-src wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧁%3C/text%3E%3C/svg%3E">
+<style>
+:root{--t:#100d15;--f:#1a1622;--h:#2a2335;--s:#ff9fc5;--w:#f5f0f7;--g:#b3a8be;--r:#ff4b60;--ok:#7fdca4}
+*{box-sizing:border-box}body{margin:0;background:var(--t);color:var(--w);font:500 16px/1.45 Inter,system-ui,sans-serif}[hidden]{display:none!important}
+main{max-width:640px;margin:0 auto;padding:20px 16px 90px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:0 0 12px}p{margin:0}
+.k{background:var(--f);border-radius:16px;padding:16px;margin-top:14px}
+button,input{font:inherit;color:inherit;background:var(--h);border:1px solid transparent;border-radius:12px;min-height:46px;padding:0 16px}button{cursor:pointer;font-weight:650}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:0;border-color:var(--s)}.an{background:var(--s);color:#2a0f1c}.rot{background:var(--r);color:#22040a}.leise{color:var(--g);font-weight:400;font-size:14px}
+.z{padding:12px 0}.z+.z{border-top:1px solid var(--h)}.z .o{display:flex;align-items:center;gap:10px}.z b{flex:1;overflow-wrap:anywhere}.z output{min-width:56px;text-align:right;font-variant-numeric:tabular-nums}.z .o button{min-width:92px}
+input[type=range]{width:100%;padding:0;min-height:38px;background:none;accent-color:var(--s);display:block;margin-top:4px}.peg{height:6px;border-radius:3px;background:var(--h);overflow:hidden;margin-top:2px}.peg i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+form{display:flex;gap:8px;flex-wrap:wrap}form input{flex:1;min-width:0}.r{display:flex;gap:8px;flex-wrap:wrap}.r button{flex:1}#meld{position:fixed;left:16px;right:16px;bottom:16px;max-width:608px;margin:0 auto;background:#3a3146;padding:13px 16px;border-radius:12px}
+</style><main>
+<div id="login"><h1>Sakura Leicht Fernsteuerung</h1><div class="k"><p class="leise" style="margin-bottom:12px">Dein Freund schaltet in Sakura Leicht die Fernsteuerung ein und schickt dir den Link. Mit dem Link steht der Code schon da.</p>
+<form id="lf" style="display:grid"><label class="leise" for="name">Dein Name</label><input id="name" maxlength="20" autocomplete="nickname"><label class="leise" for="code">Code</label><input id="code" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"><button class="an">Verbinden</button></form><p id="ls" class="leise" role="status" style="margin-top:10px"></p></div></div>
+<div id="app" hidden><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><h1 id="st">Verbunden</h1><p class="leise" id="su"></p></div><button id="raus">Trennen</button></div>
+<div class="k"><h2>Ton im Stream</h2><p class="leise">Das hören die Zuschauer. Er selbst hört keinen Unterschied.</p><div id="ton"></div></div>
+<div class="k"><h2>Leute, Musik und Programme</h2><p class="leise">Achtung: Das ändert es auch auf seinem PC. Er hört es also genauso lauter oder leiser.</p><div id="apps"></div></div>
+<div class="k"><h2>Ihm etwas sagen</h2><p class="leise" style="margin-bottom:10px">Erscheint 8 Sekunden groß auf seinem Hauptbildschirm. Wird der gerade gestreamt, sehen es auch die Zuschauer.</p><div class="r" id="tk" style="margin-bottom:8px"></div><form id="tf"><input id="tt" maxlength="120" placeholder="Eigener Text" aria-label="Eigener Text"><button class="an">Zeigen</button></form></div>
+<div class="k"><h2>Notfall</h2><div class="r"><button id="bild" class="rot"></button><button id="ende">Stream beenden</button></div><p class="leise" style="margin-top:10px">„Bild verstecken“ macht das Video schwarz. Der Ton läuft weiter.</p></div></div>
+<div id="meld" role="status" hidden></div></main>
+<script>
+"use strict";
+const P=new URLSearchParams(location.search),VERMITTLER=/^ws:\/\/127\.0\.0\.1:\d+$/.test(P.get("test")||"")?[P.get("test")]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const $=i=>document.getElementById(i),E=new TextEncoder,D=new TextDecoder,ZEICHEN="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+// SHA-256 und HMAC von Hand: Der Browser gibt seine eigenen in lokalen Dateien nicht immer her
+const K=[],H0=[];(()=>{let n=2;const f=x=>(x-Math.floor(x))*2**32|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(H0.length<8)H0.push(f(Math.sqrt(n)));K.push(f(Math.cbrt(n)))}n++}})();
+function sha(b){const n=b.length,l=((n+8>>6)+1)*64,m=new Uint8Array(l),v=new DataView(m.buffer);m.set(b);m[n]=128;v.setUint32(l-4,n*8);v.setUint32(l-8,Math.floor(n/2**29));const h=H0.slice(),w=new Int32Array(64),r=(x,k)=>x>>>k|x<<32-k;
+for(let o=0;o<l;o+=64){for(let i=0;i<16;i++)w[i]=v.getInt32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=w[i-16]+(r(a,7)^r(a,18)^a>>>3)+w[i-7]+(r(c,17)^r(c,19)^c>>>10)|0}
+let[a,b2,c,d,e,f,g,q]=h;for(let i=0;i<64;i++){const t=q+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&b2^a&c^b2&c)|0;q=g;g=f;f=e;e=d+t|0;d=c;c=b2;b2=a;a=t+u|0}
+[a,b2,c,d,e,f,g,q].forEach((x,i)=>h[i]=h[i]+x|0)}const o=new Uint8Array(32),ov=new DataView(o.buffer);h.forEach((x,i)=>ov.setInt32(i*4,x));return o}
+const zus=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+function hmac(k,d){if(k.length>64)k=sha(k);const a=new Uint8Array(64).fill(0x36),b=new Uint8Array(64).fill(0x5c);k.forEach((x,i)=>{a[i]^=x;b[i]^=x});return sha(zus(b,sha(zus(a,d))))}
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+function schluessel(c){const s=E.encode([...c.toUpperCase()].filter(x=>ZEICHEN.includes(x)).join("")),k=z=>hmac(s,E.encode("sakura-studio-mod:"+z));return{kanal:"sakurastudio/"+hex(k("kanal")).slice(0,32),v:k("verschluesseln"),p:k("pruefen")}}
+function strom(k,n,d){const o=new Uint8Array(d.length);for(let i=0;i*32<d.length;i++){const z=new Uint8Array(4);new DataView(z.buffer).setUint32(0,i);const s=hmac(k,zus(n,z));for(let j=0;j<32&&i*32+j<d.length;j++)o[i*32+j]=d[i*32+j]^s[j]}return o}
+function zu(k,x,r){const n=crypto.getRandomValues(new Uint8Array(16)),c=strom(k.v,n,E.encode(JSON.stringify(x))),b=zus(n,c,hmac(k.p,zus(E.encode(r),n,c)));let s="";for(const y of b)s+=String.fromCharCode(y);return E.encode(btoa(s))}
+function auf(k,b,r){b=Uint8Array.from(atob(D.decode(b)),x=>x.charCodeAt(0));const n=b.slice(0,16),c=b.slice(16,-32),m=b.slice(-32),w=hmac(k.p,zus(E.encode(r),n,c));let f=0;for(let i=0;i<32;i++)f|=m[i]^w[i];if(b.length<49||f)throw 0;return JSON.parse(D.decode(strom(k.v,n,c)))}
+const feld=s=>{const b=E.encode(s);return zus(new Uint8Array([b.length>>8,b.length&255]),b)};
+function paket(a,d){const l=[];let n=d.length;do{l.push(n&127|(n>127?128:0));n>>=7}while(n);return zus(new Uint8Array([a,...l]),d)}
+
+let S=null,lage=null,an="",nr=0,sitz="",zuletzt=0,leitungen=new Set,name="";
+const zufall=()=>hex(crypto.getRandomValues(new Uint8Array(9)));
+function verbinden(url,lauf){let puffer=new Uint8Array(0),ws,ping;
+ try{ws=new WebSocket(url,"mqtt")}catch{return}
+ ws.binaryType="arraybuffer";ws.onopen=()=>ws.send(paket(16,zus(feld("MQTT"),new Uint8Array([4,2,0,40]),feld("sam"+zufall()))));
+ ws.onmessage=m=>{puffer=zus(puffer,new Uint8Array(m.data));for(;;){let n=0,i=1;for(;;i++){if(i>=puffer.length)return;n|=(puffer[i]&127)<<7*(i-1);if(!(puffer[i]&128))break;if(i>4)return ws.close()}
+  if(puffer.length<i+1+n)return;const a=puffer[0]>>4,d=puffer.slice(i+1,i+1+n);puffer=puffer.slice(i+1+n);
+  if(a===2){if(d[1])return ws.close();ws.send(paket(130,zus(new Uint8Array([0,1]),feld(S.kanal+"/ab"),new Uint8Array([0]))));leitungen.add(ws);ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([192,0])),25000);hallo()}
+  else if(a===3){const l=d[0]<<8|d[1];try{kommt(auf(S,d.slice(2+l),"ab"))}catch{}}}};
+ ws.onclose=()=>{leitungen.delete(ws);clearInterval(ping);if(lauf===sitz)setTimeout(()=>lauf===sitz&&verbinden(url,lauf),4000)}}
+function raus(x){if(!S)return;const d=paket(48,zus(feld(S.kanal+"/auf"),zu(S,{...x,name,n:nr++,s:sitz,an},"auf")));leitungen.forEach(w=>w.readyState===1&&w.send(d))}
+const hallo=()=>raus({art:"hallo"}),tu=(was,wert="")=>raus({art:"tu",was,wert:String(wert)});
+const el=(n,t,k)=>{const x=document.createElement(n);if(t!==undefined)x.textContent=t;if(k)x.className=k;return x};
+let mt;function meld(t){$("meld").textContent=t;$("meld").hidden=false;clearTimeout(mt);mt=setTimeout(()=>$("meld").hidden=true,4500)}
+function kommt(d){if(d.art==="start"){if(d.fuer!==sitz)return;an=d.an;zuletzt=Date.now();return raus({art:"da"})}if(d.art==="nein")return meld(String(d.text));if(d.art==="stand"){if(d.an!==an)return hallo();zuletzt=Date.now();lage=d;$("login").hidden=true;$("app").hidden=false;malen()}}
+// Ein Regler bleibt in Ruhe, solange man ihn zieht, und kurz danach
+const Z={};
+function zeile(ziel,k,titel,max,laut,stumm){const z=el("div",undefined,"z"),o=el("div",undefined,"o"),b=el("b",titel),w=el("output"),m=el("button","Stumm"),r=el("input"),p=el("div",undefined,"peg"),i=el("i");r.type="range";r.min=0;r.max=max;r.step=5;r.setAttribute("aria-label",titel);p.append(i);
+ const x=Z[k]={z,w,m,r,i,p,ruhe:0,um:0};r.oninput=()=>{x.ruhe=Date.now()+2500;w.textContent=r.value+" %";clearTimeout(x.spaet);const los=()=>{x.um=Date.now();laut(r.value)};if(Date.now()-x.um>250)los();else x.spaet=setTimeout(los,260)};m.onclick=()=>stumm(!x.stumm);o.append(b,w,m);z.append(o,r,p);ziel.append(z);return x}
+function setz(x,laut,st,darf,peg){x.stumm=st;if(Date.now()>x.ruhe&&document.activeElement!==x.r||Date.now()>x.ruhe+500){x.r.value=laut;x.w.textContent=laut+" %"}x.m.textContent=st?(darf?"Anmachen":"Aus"):"Stumm";x.m.className=st?"rot":"";x.m.disabled=!darf;x.m.title=darf?"":"Das hat er selbst ausgemacht. Nur er kann es wieder anmachen.";x.p.hidden=peg===undefined;x.i.style.width=(peg||0)+"%"}
+let appAlt="";
+function malen(){const d=lage,t=d.zeit;$("st").textContent=d.live?"Er ist LIVE":d.auf?"Er nimmt auf":"Verbunden";$("st").style.color=d.live?"var(--r)":"";$("su").textContent=[(d.live||d.auf)&&(t/3600|0)+":"+String((t/60|0)%60).padStart(2,"0")+":"+String(t%60).padStart(2,"0"),d.fps&&(d.live||d.auf)&&d.fps+" Bilder/s",d.problem].filter(Boolean).join(" · ")||"Er ist gerade nicht live.";
+ for(const[k,n]of[["mikro","Sein Mikro"],["spiel","Alles vom PC (Spiel, Leute, Musik)"]])setz(Z[k]||zeile($("ton"),k,n,200,v=>tu(k+"_laut",v),s=>tu(k+"_an",s?0:1)),d[k][0],!d[k][1],d[k][2],d[k][3]);
+ const s=JSON.stringify(d.apps.map(a=>a[0]));if(s!==appAlt){appAlt=s;$("apps").replaceChildren();for(const k in Z)if(k.startsWith("a:"))delete Z[k];if(!d.apps.length)$("apps").append(el("p","Gerade macht kein Programm Ton.","leise"))}
+ for(const[k,n,l,st]of d.apps)setz(Z["a:"+k]||zeile($("apps"),"a:"+k,n,100,v=>tu("app_laut",v+" "+k),s=>tu("app_stumm",(s?1:0)+" "+k)),l,st,true);
+ $("bild").textContent=d.versteckt?"Bild wieder zeigen":"Bild verstecken";$("bild").disabled=!(d.live||d.auf)||!d.zeigen;$("ende").disabled=!d.live}
+$("bild").onclick=()=>tu("bild",lage.versteckt?1:0);$("ende").onclick=()=>confirm("Seinen Stream wirklich beenden?")&&tu("ende");
+for(const t of["Dein Mikro ist aus!","Musik ist zu laut","Du bist zu leise","Schau in den Chat"]){const b=el("button",t);b.onclick=()=>{tu("text",t);meld("Gezeigt: "+t)};$("tk").append(b)}
+$("tf").onsubmit=e=>{e.preventDefault();const t=$("tt").value.trim();if(t){tu("text",t);meld("Gezeigt: "+t);$("tt").value=""}};
+function start(c){S=schluessel(c);sitz=zufall();an="";nr=0;zuletzt=0;$("ls").textContent="Verbinde …";const l=sitz;VERMITTLER.forEach(u=>verbinden(u,l));setTimeout(()=>{if(l===sitz&&!lage)$("ls").textContent="Noch keine Antwort. Ist Sakura Leicht bei ihm offen und die Fernsteuerung an? Ich versuche es weiter."},9000)}
+function ende(){const w=[...leitungen];S=null;sitz="";lage=null;w.forEach(x=>x.close());$("app").hidden=true;$("login").hidden=false}
+$("raus").onclick=()=>{ende();$("ls").textContent="Getrennt.";try{localStorage.removeItem("leicht_code")}catch{}$("code").value=""};
+$("lf").onsubmit=e=>{e.preventDefault();const c=$("code").value;name=$("name").value.trim();if(!name)return $("ls").textContent="Schreib deinen Namen dazu, damit er weiß, wer da ist.";if([...c.toUpperCase()].filter(x=>ZEICHEN.includes(x)).length!==28)return $("ls").textContent="Der Code stimmt nicht. Nimm am besten den ganzen Link.";try{localStorage.setItem("leicht_code",c);localStorage.setItem("leicht_name",name)}catch{}if(S)ende();start(c)};
+setInterval(()=>{if(!S)return;if(an){raus({art:"da"});if(lage&&Date.now()-zuletzt>14000){$("st").textContent="Keine Verbindung";$("st").style.color="var(--r)";$("su").textContent="Seine App ist zu, oder die Fernsteuerung ist aus.";hallo()}}else hallo()},5000);
+{let c="";try{c=localStorage.getItem("leicht_code")||"";$("name").value=localStorage.getItem("leicht_name")||""}catch{}const h=decodeURIComponent(location.hash.slice(1));if(/^[A-Za-z0-9-]{28,40}$/.test(h)){c=h;history.replaceState(null,"",location.pathname+location.search)}$("code").value=c}
+</script></html>
