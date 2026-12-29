@@ -18,6 +18,7 @@ form{display:flex;gap:8px;flex-wrap:wrap}form input{flex:1;min-width:0}.r{displa
 <div id="app" hidden><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><h1 id="st">Verbunden</h1><p class="leise" id="su"></p></div><button id="raus">Trennen</button></div>
 <div class="k"><h2>Ton im Stream</h2><p class="leise">Das hören die Zuschauer. Er selbst hört keinen Unterschied.</p><div id="ton"></div></div>
 <div class="k"><h2>Leute, Musik und Programme</h2><p class="leise">Achtung: Das ändert es auch auf seinem PC. Er hört es also genauso lauter oder leiser.</p><div id="apps"></div></div>
+<div class="k" id="todk" hidden><h2>Todeszähler</h2><div class="r" style="align-items:center"><button id="tm">−1</button><b id="tz" style="flex:1;text-align:center;font-size:26px;font-variant-numeric:tabular-nums"></b><button id="tp" class="an">+1</button></div><div class="r" style="margin-top:8px"><button id="t0">Auf 0</button><button id="ta"></button></div><p class="leise" id="tfol" style="margin-top:10px"></p></div>
 <div class="k"><h2>Ihm etwas sagen</h2><p class="leise" style="margin-bottom:10px">Erscheint 8 Sekunden groß auf seinem Hauptbildschirm. Wird der gerade gestreamt, sehen es auch die Zuschauer.</p><div class="r" id="tk" style="margin-bottom:8px"></div><form id="tf"><input id="tt" maxlength="120" placeholder="Eigener Text" aria-label="Eigener Text"><button class="an">Zeigen</button></form></div>
 <div class="k"><h2>Notfall</h2><div class="r"><button id="bild" class="rot"></button><button id="ende">Stream beenden</button></div><p class="leise" style="margin-top:10px">„Bild verstecken“ macht das Video schwarz. Der Ton läuft weiter.</p></div></div>
 <div id="meld" role="status" hidden></div></main>
@@ -66,7 +67,8 @@ function malen(){const d=lage,t=d.zeit;$("st").textContent=d.live?"Er ist LIVE":
  for(const[k,n]of[["mikro","Sein Mikro"],["spiel","Alles vom PC (Spiel, Leute, Musik)"]])setz(Z[k]||zeile($("ton"),k,n,200,v=>tu(k+"_laut",v),s=>tu(k+"_an",s?0:1)),d[k][0],!d[k][1],d[k][2],d[k][3]);
  const s=JSON.stringify(d.apps.map(a=>a[0]));if(s!==appAlt){appAlt=s;$("apps").replaceChildren();for(const k in Z)if(k.startsWith("a:"))delete Z[k];if(!d.apps.length)$("apps").append(el("p","Gerade macht kein Programm Ton.","leise"))}
  for(const[k,n,l,st]of d.apps)setz(Z["a:"+k]||zeile($("apps"),"a:"+k,n,100,v=>tu("app_laut",v+" "+k),s=>tu("app_stumm",(s?1:0)+" "+k)),l,st,true);
- $("bild").textContent=d.versteckt?"Bild wieder zeigen":"Bild verstecken";$("bild").disabled=!(d.live||d.auf)||!d.zeigen;$("ende").disabled=!d.live}
+ $("bild").textContent=d.versteckt?"Bild wieder zeigen":"Bild verstecken";$("bild").disabled=!(d.live||d.auf)||!d.zeigen;$("ende").disabled=!d.live;$("todk").hidden=!d.tode;if(d.tode){$("tz").textContent=d.tode[0];$("ta").textContent=d.tode[1]?"Im Bild ausblenden":"Im Bild einblenden";$("tfol").textContent=d.follower?"Letzter Follower: "+d.follower:""}}
+$("tm").onclick=()=>tu("tode","-1");$("tp").onclick=()=>tu("tode","+1");$("t0").onclick=()=>confirm("Wirklich auf 0 setzen?")&&tu("tode","0");$("ta").onclick=()=>tu("tode_an",lage.tode[1]?0:1);
 $("bild").onclick=()=>tu("bild",lage.versteckt?1:0);$("ende").onclick=()=>confirm("Seinen Stream wirklich beenden?")&&tu("ende");
 for(const t of["Dein Mikro ist aus!","Musik ist zu laut","Du bist zu leise","Schau in den Chat"]){const b=el("button",t);b.onclick=()=>{tu("text",t);meld("Gezeigt: "+t)};$("tk").append(b)}
 $("tf").onsubmit=e=>{e.preventDefault();const t=$("tt").value.trim();if(t){tu("text",t);meld("Gezeigt: "+t);$("tt").value=""}};
